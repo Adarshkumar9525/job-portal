@@ -1,215 +1,236 @@
-// import React, { useEffect, useState } from 'react';
-// import Quill  from "quill"
-// import { useRef } from 'react';
-// import { JobCategories } from '../assets/assets';
-// const AddJob = () => {
 
-//   const [title, setTitle] = useState("");
-//   const [location, setLocation] = useState("");
-//   const [category, setCategory] = useState("");
-//   const [level, setLevel] = useState("");
-//   const [salary, setSalary] = useState("");
-
-//   const editorRef = useRef(null)
-//   const quillRef = useRef(null)
-
-// useEffect(()=>{
-
-//   if (!quillRef.current && editorRef.current){
-//     quillRef.current = new Quill(editorRef.current,{
-//       theme:"snow",
-//       placeholder:"Write Job Description Here",
-//   } )
-//   } 
-// })
-
-//   return (
-//     <div>
-//       <div>
-//         <p>Job Title</p>
-
-//         <input
-//           type="text"
-//           placeholder="Type Here"
-//           onChange={(e) => setTitle(e.target.value)}
-//           value={title}
-//           required
-//         />
-
-//       </div>
-//       <div>
-//         <p>Job Description</p>
-//         <div ref={editorRef}>
-
-//         </div>
-//       </div>
-//       <div>
-//         <div>
-//           <p>Job Category</p>
-//           <select onChange={(e) => setCategory(e.target.value)} >
-//             {JobCategories.map((category, index) =>(
-//               <option key={index} value={category}>{category}</option>
-//             ))}
-            
-//           </select>
-//         </div>
-
-//         <div>
-//           <p>Job Location</p>
-//           <select onChange={(e) => setLocation(e.target.value)} >
-//             {JobCategories.map((location, index) =>(
-//               <option key={index} value={location}>{location}</option>
-//             ))}
-            
-//           </select>
-//         </div>
-
-//         <div>
-//           <p>Job Level</p>
-//           <select onChange={(e) => setLevel(e.target.value)} >
-//             <option value="Beginner level">Beginner level</option>
-//             <option value="Intermediate level">Intermediate level</option>
-//             <option value="Advanced level">Advanced level</option>
-          
-//           </select>
-//         </div>
-//            <p>Job Salary</p>
-//            <input type="Number"  placeholder='2500' onChange={(e) => setSalary(e.target.value)}/>
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default AddJob;
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useContext } from "react";
 import Quill from "quill";
-import { JobCategories } from '../assets/assets';
+import "quill/dist/quill.snow.css";
+import axios from "axios";
+import { toast } from "react-toastify";
+
+import { AppContext } from "../context/AppContext";
+import { JobCategories } from "../assets/assets";
 
 const AddJob = () => {
-
-  const [title, setTitle] = useState("");
-  const [location, setLocation] = useState("");
-  const [category, setCategory] = useState("");
-  const [level, setLevel] = useState("");
-  const [salary, setSalary] = useState("");
+  const { backendUrl, fetchJobs } = useContext(AppContext);
 
   const editorRef = useRef(null);
   const quillRef = useRef(null);
 
-  useEffect(() => {
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [category, setCategory] = useState("");
+  const [level, setLevel] = useState("Fresher");
+  const [salary, setSalary] = useState("");
+  const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
     if (!quillRef.current && editorRef.current) {
       quillRef.current = new Quill(editorRef.current, {
         theme: "snow",
-        placeholder: "Write Job Description Here",
-      })
+        placeholder: "Write detailed job description...",
+      });
     }
 
-  })
+    return () => {
+      quillRef.current = null;
+    };
+  }, []);
+
+  const onSubmitHandler = async () => {
+    if (loading) return;
+
+    const description = quillRef.current?.root.innerHTML || "";
+    const plainText = quillRef.current?.getText().trim() || "";
+    // Minimum description length validation
+if (plainText.length < 30) {
+  return toast.error("Job description must be at least 30 characters.");
+}
+
+    if (
+      !title.trim() ||
+      !plainText ||
+      !location.trim() ||
+      !category ||
+      !level ||
+      !salary
+    ) {
+      return toast.error("Please fill all fields.");
+    }
+
+    if (Number(salary) <= 0) {
+      return toast.error("Salary must be greater than 0.");
+    }
+
+    try {
+      setLoading(true);
+
+      const token = localStorage.getItem("companyToken");
+
+
+      // Check recruiter login
+if (!token) {
+  return toast.error("Please login again.");
+}
+
+      const { data } = await axios.post(
+        `${backendUrl}/api/jobs/add`,
+        {
+          title: title.trim(),
+          description,
+          location: location.trim(),
+          category,
+          level,
+          salary: Number(salary),
+        },
+        {
+          headers: {
+            token,
+          },
+        }
+      );
+
+      if (!data.success) {
+        toast.error(data.message);
+        return;
+      }
+
+      toast.success(data.message);
+
+      await fetchJobs();
+
+      setTitle("");
+      setLocation("");
+      setCategory("");
+      setLevel("Fresher");
+      setSalary("");
+
+      if (quillRef.current) {
+        quillRef.current.setContents([]);
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Unable to add job. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow-md">
+    <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow">
 
-      {/* Job Title */}
-      <div className="mb-5">
-        <p className="font-semibold mb-2">Job Title</p>
+      <h2 className="text-2xl font-bold mb-6">
+        Add New Job
+      </h2>
+
+      <div className="mb-6">
+        <label className="font-semibold mb-2 block">
+          Job Title
+        </label>
 
         <input
           type="text"
-          placeholder="Type Here"
-          onChange={(e) => setTitle(e.target.value)}
+          maxLength={120}
+          autoFocus
+          placeholder="e.g. MERN Stack Developer"
+          className="w-full border rounded px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
           value={title}
-          required
-          className="w-full border rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400"
+          onChange={(e) => setTitle(e.target.value)}
         />
-
       </div>
 
-      {/* Job Description */}
       <div className="mb-6">
-        <p className="font-semibold mb-2">Job Description</p>
+        <label className="font-semibold mb-2 block">
+          Job Description
+        </label>
 
         <div
           ref={editorRef}
-          className="bg-white border rounded-md min-h-[150px]"
-        >
-
-        </div>
-
+          className="border rounded min-h-[180px]"
+        />
       </div>
 
-      {/* Responsive Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-        {/* Category */}
         <div>
-          <p className="font-semibold mb-2">Job Category</p>
+          <label className="font-semibold mb-2 block">
+            Category
+          </label>
 
-          <select
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full border rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400"
-          >
+        <select
+  className="w-full border rounded px-3 py-2"
+  value={category}
+  onChange={(e) => setCategory(e.target.value)}
+>
+  <option value="">Select Category</option>
 
-            {JobCategories.map((category, index) => (
-              <option key={index} value={category}>{category}</option>
-            ))}
-
-          </select>
-
+  {JobCategories.map((item) => (
+    <option key={item} value={item}>
+      {item}
+    </option>
+  ))}
+</select>
         </div>
 
-        {/* Location */}
         <div>
-          <p className="font-semibold mb-2">Job Location</p>
-
-          <select
-            onChange={(e) => setLocation(e.target.value)}
-            className="w-full border rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400"
-          >
-
-            {JobCategories.map((location, index) => (
-              <option key={index} value={location}>{location}</option>
-            ))}
-
-          </select>
-
-        </div>
-
-        {/* Level */}
-        <div>
-          <p className="font-semibold mb-2">Job Level</p>
-
-          <select
-            onChange={(e) => setLevel(e.target.value)}
-            className="w-full border rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400"
-          >
-
-            <option value="Beginner level">Beginner level</option>
-            <option value="Intermediate level">Intermediate level</option>
-            <option value="Advanced level">Advanced level</option>
-
-          </select>
-
-        </div>
-
-        {/* Salary */}
-        <div>
-          <p className="font-semibold mb-2">Job Salary</p>
+          <label className="font-semibold mb-2 block">
+            Location
+          </label>
 
           <input
-            type="Number"
-            placeholder="2500"
-            onChange={(e) => setSalary(e.target.value)}
-            className="w-full border rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400"
+            type="text"
+            maxLength={60}
+            placeholder="Delhi"
+            className="w-full border rounded px-3 py-2"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
           />
-
         </div>
-        <button className='w-28 py-3 mt-4 bg-black text-white rounded'>Add</button>
+
+        <div>
+          <label className="font-semibold mb-2 block">
+            Experience Level
+          </label>
+
+          <select
+            className="w-full border rounded px-3 py-2"
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+          >
+          <option value="Internship">Internship</option>
+<option value="Fresher">Fresher</option>
+<option value="Junior">Junior</option>
+<option value="Mid Level">Mid Level</option>
+<option value="Senior">Senior</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="font-semibold mb-2 block">
+            Annual Salary (₹)
+          </label>
+
+          <input
+            type="number"
+            min="1"
+            placeholder="500000"
+            className="w-full border rounded px-3 py-2"
+            value={salary}
+            onChange={(e) => setSalary(e.target.value)}
+          />
+        </div>
 
       </div>
+
+      <button
+        onClick={onSubmitHandler}
+        disabled={loading}
+        className="mt-6 bg-black hover:bg-gray-900 disabled:bg-gray-500 disabled:cursor-not-allowed text-white px-8 py-3 rounded transition"
+      >
+        {loading ? "Adding Job..." : "Add Job"}
+      </button>
 
     </div>
   );
-}
+};
 
 export default AddJob;

@@ -1,11 +1,26 @@
-import mongoose from 'mongoose';
+// import mongoose from 'mongoose';
+
+// const connectDB = async () => {
+//     mongoose.connection.on('connected', () => {
+//         console.log('MongoDB connected successfully');
+//     });
+
+//     await mongoose.connect(`${process.env.MONGODB_URI}/Job-portal`)
+// }
+
+// export default connectDB;
+
+import mongoose from "mongoose";
 
 const connectDB = async () => {
-    mongoose.connection.on('connected', () => {
-        console.log('MongoDB connected successfully');
-    });
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
 
-    await mongoose.connect(`${process.env.MONGODB_URI}/Job-portal`)
-}
+    console.log("MongoDB Connected");
+  } catch (error) {
+    console.log(error.message);
+    process.exit(1);
+  }
+};
 
 export default connectDB;
