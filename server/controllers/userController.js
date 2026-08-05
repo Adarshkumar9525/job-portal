@@ -135,10 +135,9 @@ export const updateResume = async (req, res) => {
     const uploadResult = await new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
-          resource_type: "raw",
+          resource_type: "auto",
           folder: "resumes",
           public_id: `resume_${clerkId}_${Date.now()}`,
-          format: "pdf",
         },
         (error, result) => {
           if (error) {

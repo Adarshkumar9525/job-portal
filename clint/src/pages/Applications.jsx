@@ -220,15 +220,17 @@ const Application = () => {
                 <div className="flex items-center gap-3">
                   {userData?.resume ? (
                     <>
-                      <a
-                        href={userData.resume}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 px-4 py-2.5 rounded-xl font-bold text-xs transition flex items-center gap-2"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!userData?.resume) return toast.error("No resume PDF found.");
+                          window.open(userData.resume, "_blank", "noopener,noreferrer");
+                        }}
+                        className="bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 px-4 py-2.5 rounded-xl font-bold text-xs transition flex items-center gap-2 cursor-pointer"
                       >
                         <span>View Resume PDF</span>
                         <img src={assets.resume_download_icon} alt="Download" className="w-3.5 h-3.5" />
-                      </a>
+                      </button>
 
                       <button
                         type="button"

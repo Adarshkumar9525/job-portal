@@ -58,6 +58,15 @@ const ViewApplications = () => {
     }
   };
 
+  // Safe Resume Opener (prevents React Router route mismatch)
+  const openCandidateResume = (url) => {
+    if (!url) {
+      toast.error("No candidate resume PDF available.");
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
   const filteredApplications = useMemo(() => {
     if (filterStatus === "All") return applications;
     return applications.filter((app) => app.status === filterStatus);
@@ -170,15 +179,14 @@ const ViewApplications = () => {
 
                 <div className="flex items-center justify-between pt-1">
                   {applicant.user?.resume ? (
-                    <a
-                      href={applicant.user.resume}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition"
+                    <button
+                      type="button"
+                      onClick={() => openCandidateResume(applicant.user.resume)}
+                      className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
                     >
                       <span>View Resume PDF</span>
                       <img src={assets.resume_download_icon} className="w-3.5 h-3.5" alt="" />
-                    </a>
+                    </button>
                   ) : (
                     <span className="text-xs text-slate-400 font-medium">No Resume Attached</span>
                   )}
@@ -258,15 +266,14 @@ const ViewApplications = () => {
 
                     <td className="px-5 py-4 text-center">
                       {applicant.user?.resume ? (
-                        <a
-                          href={applicant.user.resume}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 hover:text-blue-700 hover:bg-blue-100 border border-blue-200 px-3 py-1 rounded-lg text-xs font-semibold transition"
+                        <button
+                          type="button"
+                          onClick={() => openCandidateResume(applicant.user.resume)}
+                          className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 hover:text-blue-700 hover:bg-blue-100 border border-blue-200 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer"
                         >
                           <span>Resume PDF</span>
                           <img src={assets.resume_download_icon} className="w-3.5 h-3.5" alt="" />
-                        </a>
+                        </button>
                       ) : (
                         <span className="text-xs text-slate-400 font-medium">No Resume</span>
                       )}
