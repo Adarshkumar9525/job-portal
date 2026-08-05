@@ -1,87 +1,108 @@
-
-
-import React from 'react'
-import { assets } from '../assets/assets'
-import { useContext, useRef } from 'react'
-import { AppContext } from '../context/AppContext'
+import React, { useContext, useRef } from "react";
+import { assets } from "../assets/assets";
+import { AppContext } from "../context/AppContext";
 
 const Hero = () => {
-    const {setSearchFilter,setIsSearched}= useContext(AppContext)
-    const titleRef = useRef(null)
-    const locationRef = useRef(null)
+  const { setSearchFilter, setIsSearched } = useContext(AppContext);
+  const titleRef = useRef(null);
+  const locationRef = useRef(null);
 
-   
-    const onSearch = () => {
+  const onSearch = (e) => {
+    if (e) e.preventDefault();
 
-   setSearchFilter({
-      title: titleRef.current.value,
-      location: locationRef.current.value
-   })
+    setSearchFilter({
+      title: titleRef.current?.value || "",
+      location: locationRef.current?.value || "",
+    });
 
-   setIsSearched(true)
+    setIsSearched(true);
+  };
 
-   console.log({
-      title: titleRef.current.value,
-      location: locationRef.current.value
-   })
-}
   return (
-    <div className='container 2xl:px-20 mx-auto my-10'>
+    <section className="container mx-auto px-4 lg:px-8 2xl:px-20 my-6 lg:my-10">
+      {/* Hero Banner Container */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 text-white py-14 sm:py-20 px-6 sm:px-12 text-center rounded-3xl shadow-2xl border border-indigo-900/40">
+        
+        {/* Background Decorative Blobs */}
+        <div className="absolute -top-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none animate-pulse-slow"></div>
+        <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none animate-pulse-slow"></div>
 
-      <div className='bg-gradient-to-r from-purple-800 to-purple-950 text-white py-16 text-center rounded-xl'>
+        {/* Floating Top Badge */}
+        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-blue-200 mb-6 shadow-inner animate-fade-in">
+          <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>Over 10,000+ Verified Careers Available</span>
+        </div>
 
-        <h2 className='text-4xl font-bold mb-4'>
-          Over 10,000+ jobs to apply
-        </h2>
+        {/* Main Headline */}
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 max-w-4xl mx-auto leading-tight sm:leading-none">
+          Your Next Big Career Move <br className="hidden sm:inline" />
+          <span className="bg-gradient-to-r from-blue-300 via-indigo-200 to-sky-300 bg-clip-text text-transparent">
+            Starts Right Here
+          </span>
+        </h1>
 
-        <p className='mb-8 max-w-xl mx-auto'>
-          Your Next Big Career Move Starts Right Here - Explore the Best Job Opportunities and Take the First Step Toward Your Future!
+        {/* Subtitle */}
+        <p className="text-slate-300 text-sm sm:text-base lg:text-lg mb-10 max-w-2xl mx-auto font-normal leading-relaxed">
+          Discover high-paying roles at top companies worldwide. Connect with hiring managers and kickstart your dream career.
         </p>
 
-        <div className='flex flex-col md:flex-row gap-4 justify-center items-center bg-white rounded-lg p-2 max-w-2xl mx-auto'>
-
-          <div className='flex items-center gap-2 w-full'>
-            <img src={assets.search_icon} alt="" />
+        {/* Glassmorphism Search Bar Form */}
+        <form
+          onSubmit={onSearch}
+          className="bg-white/95 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl shadow-xl border border-white/20 max-w-3xl mx-auto flex flex-col md:flex-row items-center gap-3"
+        >
+          {/* Job Title Input */}
+          <div className="flex items-center gap-3 px-4 py-2.5 w-full bg-slate-50 md:bg-transparent rounded-xl border border-slate-200 md:border-none focus-within:ring-2 focus-within:ring-blue-500/30">
+            <img src={assets.search_icon} alt="Search Icon" className="w-5 h-5 opacity-60" />
             <input
               type="text"
-              placeholder='Search for jobs'
-              className='max-sm:text-xs p-2 rounded outline-none w-full text-black'
+              placeholder="Search by job title or keyword..."
+              className="w-full text-slate-800 text-sm placeholder-slate-400 bg-transparent outline-none font-medium"
               ref={titleRef}
             />
           </div>
 
-          <div className='flex items-center gap-2 w-full'>
-            <img src={assets.search_icon} alt="" />
+          <div className="hidden md:block w-px h-8 bg-slate-200"></div>
+
+          {/* Location Input */}
+          <div className="flex items-center gap-3 px-4 py-2.5 w-full bg-slate-50 md:bg-transparent rounded-xl border border-slate-200 md:border-none focus-within:ring-2 focus-within:ring-blue-500/30">
+            <img src={assets.location_icon} alt="Location Icon" className="w-5 h-5 opacity-60" />
             <input
               type="text"
-              placeholder='Location'
-              className='max-sm:text-xs p-2 rounded outline-none w-full text-black'
+              placeholder="City, state, or remote"
+              className="w-full text-slate-800 text-sm placeholder-slate-400 bg-transparent outline-none font-medium"
               ref={locationRef}
             />
           </div>
 
-          <button onClick={onSearch} className='bg-blue-600 text-white px-6 py-2 rounded-lg'>
-            Search
+          {/* Submit Search Button */}
+          <button
+            type="submit"
+            className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-98 flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <img src={assets.search_icon} alt="" className="w-4 h-4 invert brightness-200" />
+            <span>Search Jobs</span>
           </button>
-
-        </div>
-
+        </form>
       </div>
-      <div className='border border-gray-300 shadow-md mx-2 mt-5 p-6 rounded-lg'>
-  <div className='flex justify-center gap-10 lg:gap-16 flex-wrap'>
-    <p className='font-medium'>Trusted by</p>
 
-    <img className='h-6' src={assets.microsoft_logo} alt="" />
-    <img className='h-6' src={assets.walmart_logo} alt="" />
-    <img className='h-6' src={assets.accenture_logo} alt="" />
-    <img className='h-6' src={assets.amazon_logo} alt="" />
-    <img className='h-6' src={assets.samsung_logo} alt="" />
-    <img className='h-6' src={assets.adobe_logo} alt="" />
-  </div>
-</div>
+      {/* Trusted By Top Companies Strip */}
+      <div className="mt-8 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 text-center">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+          Trusted by Top Industry Leaders
+        </p>
 
-    </div>
-  )
-}
+        <div className="flex items-center justify-center gap-8 sm:gap-12 lg:gap-16 flex-wrap opacity-75 hover:opacity-100 transition-opacity duration-300">
+          <img className="h-5 sm:h-6 object-contain grayscale hover:grayscale-0 transition" src={assets.microsoft_logo} alt="Microsoft" />
+          <img className="h-5 sm:h-6 object-contain grayscale hover:grayscale-0 transition" src={assets.walmart_logo} alt="Walmart" />
+          <img className="h-5 sm:h-6 object-contain grayscale hover:grayscale-0 transition" src={assets.accenture_logo} alt="Accenture" />
+          <img className="h-5 sm:h-6 object-contain grayscale hover:grayscale-0 transition" src={assets.amazon_logo} alt="Amazon" />
+          <img className="h-5 sm:h-6 object-contain grayscale hover:grayscale-0 transition" src={assets.samsung_logo} alt="Samsung" />
+          <img className="h-5 sm:h-6 object-contain grayscale hover:grayscale-0 transition" src={assets.adobe_logo} alt="Adobe" />
+        </div>
+      </div>
+    </section>
+  );
+};
 
-export default Hero
+export default Hero;

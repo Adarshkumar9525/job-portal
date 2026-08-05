@@ -1,226 +1,28 @@
-
-
-// import React, { useContext, useEffect, useState } from "react";
-// import { assets } from "../assets/assets";
-// import { AppContext } from "../context/AppContext";
-// import { toast } from "react-toastify";
-
-// const ViewApplications = () => {
-//   const {
-//     getCompanyApplications,
-//     updateApplicationStatus,
-//   } = useContext(AppContext);
-
-//   const [applications, setApplications] = useState([]);
-//   const [loading, setLoading] = useState(true);
-
-//   const fetchApplications = async () => {
-//     setLoading(true);
-
-//     const res = await getCompanyApplications();
-
-//     if (res.success) {
-//       setApplications(res.applications);
-//     } else {
-//       toast.error(res.message);
-//     }
-
-//     setLoading(false);
-//   };
-
-//   useEffect(() => {
-//     fetchApplications();
-//   }, []);
-
-//   const changeStatus = async (id, status) => {
-//     const res = await updateApplicationStatus(id, status);
-
-//     if (res.success) {
-//       toast.success(res.message);
-//       fetchApplications();
-//     } else {
-//       toast.error(res.message);
-//     }
-//   };
-
-//   if (loading) {
-//     return (
-//       <div className="p-8 text-center text-gray-500">
-//         Loading...
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="p-4 md:p-6">
-
-//       <div className="bg-white rounded-lg shadow overflow-x-auto">
-
-//         <table className="w-full text-sm text-gray-600">
-
-//           <thead className="bg-gray-100 text-gray-700 text-left">
-//             <tr className="border-b">
-//               <th className="p-3">#</th>
-//               <th className="p-3">User Name</th>
-//               <th className="p-3 max-sm:hidden">Job Title</th>
-//               <th className="p-3 max-sm:hidden">Location</th>
-//               <th className="p-3">Resume</th>
-//               <th className="p-3">Status</th>
-//               <th className="p-3">Action</th>
-//             </tr>
-//           </thead>
-
-//           <tbody>
-//             {applications.length > 0 ? (
-//               applications.map((applicant, index) => (
-//                 <tr
-//                   key={applicant._id}
-//                   className="border-t hover:bg-gray-50"
-//                 >
-//                   <td className="p-3">{index + 1}</td>
-
-//                   <td className="p-3 flex items-center gap-3">
-//                     <img
-//                       className="w-10 h-10 rounded-full object-cover"
-//                       src={
-//                         applicant.user.image ||
-//                         assets.profile_img
-//                       }
-//                       alt=""
-//                     />
-
-//                     <span className="font-medium">
-//                       {applicant.user.name}
-//                     </span>
-//                   </td>
-
-//                   <td className="p-3">
-//                     {applicant.job.title}
-//                   </td>
-
-//                   <td className="p-3">
-//                     {applicant.job.location}
-//                   </td>
-
-//                   <td className="p-3">
-//                     {applicant.user.resume ? (
-//                       <a
-//                         href={applicant.user.resume}
-//                         target="_blank"
-//                         rel="noreferrer"
-//                         className="flex items-center gap-2 text-blue-600 hover:underline"
-//                       >
-//                         Resume
-
-//                         <img
-//                           className="w-4"
-//                           src={assets.resume_download_icon}
-//                           alt=""
-//                         />
-//                       </a>
-//                     ) : (
-//                       <span className="text-gray-400">
-//                         No Resume
-//                       </span>
-//                     )}
-//                   </td>
-
-//                   <td className="p-3">
-//                     <span
-//                       className={`px-3 py-1 rounded-full text-sm ${
-//                         applicant.status === "Accepted"
-//                           ? "bg-green-100 text-green-700"
-//                           : applicant.status === "Rejected"
-//                           ? "bg-red-100 text-red-700"
-//                           : "bg-yellow-100 text-yellow-700"
-//                       }`}
-//                     >
-//                       {applicant.status}
-//                     </span>
-//                   </td>
-
-//                   <td className="p-3">
-//                     <div className="flex gap-2">
-
-//                       <button
-//                         onClick={() =>
-//                           changeStatus(
-//                             applicant._id,
-//                             "Accepted"
-//                           )
-//                         }
-//                         className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded"
-//                       >
-//                         Accept
-//                       </button>
-
-//                       <button
-//                         onClick={() =>
-//                           changeStatus(
-//                             applicant._id,
-//                             "Rejected"
-//                           )
-//                         }
-//                         className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
-//                       >
-//                         Reject
-//                       </button>
-
-//                     </div>
-//                   </td>
-//                 </tr>
-//               ))
-//             ) : (
-//               <tr>
-//                 <td
-//                   colSpan="7"
-//                   className="text-center py-8 text-gray-500"
-//                 >
-//                   No Applications Found
-//                 </td>
-//               </tr>
-//             )}
-//           </tbody>
-
-//         </table>
-
-//       </div>
-
-//     </div>
-//   );
-// };
-
-// export default ViewApplications;
-
-import React, { useContext, useEffect, useState, useCallback } from "react";
+import React, { useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { assets } from "../assets/assets";
 import { AppContext } from "../context/AppContext";
 import { toast } from "react-toastify";
 import Loading from "../components/Loading";
 
 const ViewApplications = () => {
-  const {
-    getCompanyApplications,
-    updateApplicationStatus,
-  } = useContext(AppContext);
+  const { getCompanyApplications, updateApplicationStatus } = useContext(AppContext);
 
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
+  const [filterStatus, setFilterStatus] = useState("All");
 
   const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
-
       const res = await getCompanyApplications();
-
       if (res.success) {
         setApplications(res.applications || []);
       } else {
         toast.error(res.message);
       }
     } catch {
-      toast.error("Failed to fetch applications.");
+      toast.error("Failed to fetch candidate applications.");
     } finally {
       setLoading(false);
     }
@@ -235,180 +37,281 @@ const ViewApplications = () => {
 
     try {
       setUpdatingId(id);
-
       const res = await updateApplicationStatus(id, status);
 
       if (res.success) {
-        toast.success(res.message);
+        toast.success(res.message || `Application ${status.toLowerCase()} successfully`);
 
-        // Optimistic Update
+        // Optimistic State Update
         setApplications((prev) =>
           prev.map((item) =>
-            item._id === id
-              ? {
-                  ...item,
-                  status,
-                }
-              : item
+            item._id === id ? { ...item, status } : item
           )
         );
       } else {
         toast.error(res.message);
       }
     } catch {
-      toast.error("Unable to update application.");
+      toast.error("Unable to update application status.");
     } finally {
       setUpdatingId(null);
     }
   };
+
+  const filteredApplications = useMemo(() => {
+    if (filterStatus === "All") return applications;
+    return applications.filter((app) => app.status === filterStatus);
+  }, [applications, filterStatus]);
 
   if (loading) {
     return <Loading />;
   }
 
   return (
-    <div className="p-4 md:p-6">
-      <div className="bg-white rounded-lg shadow overflow-x-auto">
-        <table className="w-full text-sm text-gray-600">
-          <thead className="bg-gray-100 text-gray-700">
-            <tr className="border-b">
-              <th className="p-3">#</th>
-              <th className="p-3 text-left">Candidate</th>
-              <th className="p-3 text-left max-sm:hidden">Job</th>
-              <th className="p-3 text-left max-sm:hidden">Location</th>
-              <th className="p-3">Resume</th>
-              <th className="p-3">Status</th>
-              <th className="p-3">Action</th>
-            </tr>
-          </thead>
+    <div className="max-w-6xl mx-auto">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Candidate Applications ({filteredApplications.length})
+          </h2>
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
+            Review, accept, or reject candidate job applications.
+          </p>
+        </div>
 
-          <tbody>
-            {applications.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="7"
-                  className="py-10 text-center text-gray-500"
-                >
-                  No applications found.
-                </td>
-              </tr>
-            ) : (
-              applications.map((applicant, index) => (
-                <tr
-                  key={applicant._id}
-                  className="border-t hover:bg-gray-50 transition"
-                >
-                  <td className="p-3">{index + 1}</td>
-
-                  <td className="p-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        className="w-10 h-10 rounded-full object-cover"
-                        src={
-                          applicant.user?.image ||
-                          assets.profile_img
-                        }
-                        alt={applicant.user?.name || "Candidate"}
-                      />
-
-                      <span className="font-medium">
-                        {applicant.user?.name || "Unknown User"}
-                      </span>
-                    </div>
-                  </td>
-
-                  <td className="p-3 max-sm:hidden">
-                    {applicant.job?.title || "-"}
-                  </td>
-
-                  <td className="p-3 max-sm:hidden">
-                    {applicant.job?.location || "-"}
-                  </td>
-
-                  <td className="p-3">
-                    {applicant.user?.resume ? (
-                      <a
-                        href={applicant.user.resume}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-blue-600 hover:underline"
-                      >
-                        Resume
-
-                        <img
-                          src={assets.resume_download_icon}
-                          className="w-4"
-                          alt="Download Resume"
-                        />
-                      </a>
-                    ) : (
-                      <span className="text-gray-400">
-                        No Resume
-                      </span>
-                    )}
-                  </td>
-
-                  <td className="p-3">
-                    <span
-                      className={`px-3 py-1 rounded-full text-sm font-medium ${
-                        applicant.status === "Accepted"
-                          ? "bg-green-100 text-green-700"
-                          : applicant.status === "Rejected"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-yellow-100 text-yellow-700"
-                      }`}
-                    >
-                      {applicant.status}
-                    </span>
-                  </td>
-
-                  <td className="p-3">
-                    <div className="flex gap-2">
-
-                      <button
-                        disabled={
-                          updatingId === applicant._id ||
-                          applicant.status === "Accepted"
-                        }
-                        onClick={() =>
-                          changeStatus(
-                            applicant._id,
-                            "Accepted"
-                          )
-                        }
-                        className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-3 py-1 rounded transition"
-                      >
-                        {updatingId === applicant._id
-                          ? "Updating..."
-                          : "Accept"}
-                      </button>
-
-                      <button
-                        disabled={
-                          updatingId === applicant._id ||
-                          applicant.status === "Rejected"
-                        }
-                        onClick={() =>
-                          changeStatus(
-                            applicant._id,
-                            "Rejected"
-                          )
-                        }
-                        className="bg-red-600 hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-3 py-1 rounded transition"
-                      >
-                        {updatingId === applicant._id
-                          ? "Updating..."
-                          : "Reject"}
-                      </button>
-
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+        {/* Filter by Status Pills */}
+        <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-2xs">
+          {["All", "Pending", "Accepted", "Rejected"].map((st) => (
+            <button
+              key={st}
+              onClick={() => setFilterStatus(st)}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                filterStatus === st
+                  ? "bg-blue-600 text-white shadow-2xs"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* Main Applications Content */}
+      {filteredApplications.length === 0 ? (
+        /* Empty State */
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-12 text-center shadow-xs">
+          <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+            📋
+          </div>
+          <h3 className="text-lg font-bold text-slate-800 mb-1">No Applications Match Filter</h3>
+          <p className="text-slate-500 text-sm max-w-md mx-auto">
+            {filterStatus === "All"
+              ? "Candidates haven't submitted any applications for your posted jobs yet."
+              : `No applications with status "${filterStatus}".`}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Card Stack (< md) */}
+          <div className="md:hidden space-y-4">
+            {filteredApplications.map((applicant, index) => (
+              <div
+                key={applicant._id}
+                className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <img
+                      className="w-11 h-11 rounded-full object-cover border border-slate-200 bg-slate-50"
+                      src={applicant.user?.image || assets.profile_img}
+                      alt={applicant.user?.name || "Candidate Profile"}
+                    />
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">
+                        {applicant.user?.name || "Candidate"}
+                      </h3>
+                      <p className="text-2xs text-slate-400 font-semibold">
+                        Applicant #{index + 1}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-bold ${
+                      applicant.status === "Accepted"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        : applicant.status === "Rejected"
+                        ? "bg-rose-50 text-rose-700 border border-rose-200"
+                        : "bg-amber-50 text-amber-700 border border-amber-200"
+                    }`}
+                  >
+                    {applicant.status}
+                  </span>
+                </div>
+
+                <div className="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5">
+                  <div>
+                    <span className="font-semibold text-slate-700">Applied Position:</span>{" "}
+                    <span className="text-slate-900 font-bold">{applicant.job?.title || "N/A"}</span>
+                  </div>
+                  {applicant.user?.skills?.length > 0 && (
+                    <div className="flex items-center gap-1 flex-wrap pt-1">
+                      <span className="font-semibold text-slate-700">Skills:</span>
+                      {applicant.user.skills.map((sk) => (
+                        <span key={sk} className="bg-blue-50 text-blue-700 text-3xs font-bold px-2 py-0.5 rounded-full border border-blue-200">
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  {applicant.user?.resume ? (
+                    <a
+                      href={applicant.user.resume}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition"
+                    >
+                      <span>View Resume PDF</span>
+                      <img src={assets.resume_download_icon} className="w-3.5 h-3.5" alt="" />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-slate-400 font-medium">No Resume Attached</span>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      disabled={updatingId === applicant._id || applicant.status === "Accepted"}
+                      onClick={() => changeStatus(applicant._id, "Accepted")}
+                      className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition"
+                    >
+                      Accept
+                    </button>
+
+                    <button
+                      disabled={updatingId === applicant._id || applicant.status === "Rejected"}
+                      onClick={() => changeStatus(applicant._id, "Rejected")}
+                      className="bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-xs tracking-wider border-b border-slate-200">
+                <tr>
+                  <th className="px-5 py-4">#</th>
+                  <th className="px-5 py-4">Candidate</th>
+                  <th className="px-5 py-4">Applied Position</th>
+                  <th className="px-5 py-4">Candidate Skills</th>
+                  <th className="px-5 py-4 text-center">Resume</th>
+                  <th className="px-5 py-4 text-center">Status</th>
+                  <th className="px-5 py-4 text-center">Action</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-slate-100">
+                {filteredApplications.map((applicant, index) => (
+                  <tr key={applicant._id} className="hover:bg-slate-50/80 transition">
+                    <td className="px-5 py-4 font-bold text-slate-400">{index + 1}</td>
+                    
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          className="w-10 h-10 rounded-full object-cover border border-slate-200 bg-slate-50"
+                          src={applicant.user?.image || assets.profile_img}
+                          alt={applicant.user?.name || "Candidate"}
+                        />
+                        <span className="font-bold text-slate-900">
+                          {applicant.user?.name || "Unknown User"}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className="px-5 py-4 font-semibold text-slate-800">
+                      {applicant.job?.title || "-"}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <div className="flex flex-wrap gap-1 max-w-xs">
+                        {applicant.user?.skills?.length > 0 ? (
+                          applicant.user.skills.slice(0, 4).map((sk) => (
+                            <span key={sk} className="bg-blue-50 text-blue-700 text-3xs font-semibold px-2 py-0.5 rounded-full border border-blue-200">
+                              {sk}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-2xs text-slate-400 italic">No skills listed</span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="px-5 py-4 text-center">
+                      {applicant.user?.resume ? (
+                        <a
+                          href={applicant.user.resume}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 hover:text-blue-700 hover:bg-blue-100 border border-blue-200 px-3 py-1 rounded-lg text-xs font-semibold transition"
+                        >
+                          <span>Resume PDF</span>
+                          <img src={assets.resume_download_icon} className="w-3.5 h-3.5" alt="" />
+                        </a>
+                      ) : (
+                        <span className="text-xs text-slate-400 font-medium">No Resume</span>
+                      )}
+                    </td>
+
+                    <td className="px-5 py-4 text-center">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          applicant.status === "Accepted"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : applicant.status === "Rejected"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-amber-50 text-amber-700 border border-amber-200"
+                        }`}
+                      >
+                        {applicant.status}
+                      </span>
+                    </td>
+
+                    <td className="px-5 py-4 text-center">
+                      <div className="flex justify-center items-center gap-2">
+                        <button
+                          disabled={updatingId === applicant._id || applicant.status === "Accepted"}
+                          onClick={() => changeStatus(applicant._id, "Accepted")}
+                          className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
+                        >
+                          Accept
+                        </button>
+
+                        <button
+                          disabled={updatingId === applicant._id || applicant.status === "Rejected"}
+                          onClick={() => changeStatus(applicant._id, "Rejected")}
+                          className="bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 };

@@ -1,15 +1,16 @@
-
 import React, { useEffect, useState, useRef, useContext } from "react";
 import Quill from "quill";
 import "quill/dist/quill.snow.css";
 import axios from "axios";
-import { toast } from "react-toastify";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 import { AppContext } from "../context/AppContext";
 import { JobCategories } from "../assets/assets";
 
 const AddJob = () => {
   const { backendUrl, fetchJobs } = useContext(AppContext);
+  const navigate = useNavigate();
 
   const editorRef = useRef(null);
   const quillRef = useRef(null);
@@ -25,7 +26,7 @@ const AddJob = () => {
     if (!quillRef.current && editorRef.current) {
       quillRef.current = new Quill(editorRef.current, {
         theme: "snow",
-        placeholder: "Write detailed job description...",
+        placeholder: "Write detailed job responsibilities, qualifications, and benefits...",
       });
     }
 
@@ -34,16 +35,14 @@ const AddJob = () => {
     };
   }, []);
 
-  const onSubmitHandler = async () => {
+  const onSubmitHandler = async (e) => {
+    if (e) e.preventDefault();
     if (loading) return;
 
     const description = quillRef.current?.root.innerHTML || "";
     const plainText = quillRef.current?.getText().trim() || "";
-    // Minimum description length validation
-if (plainText.length < 30) {
-  return toast.error("Job description must be at least 30 characters.");
-}
 
+    // Form validations
     if (
       !title.trim() ||
       !plainText ||
@@ -52,11 +51,21 @@ if (plainText.length < 30) {
       !level ||
       !salary
     ) {
-      return toast.error("Please fill all fields.");
+      return toast.error("Please fill in all required fields.", {
+        position: "top-right",
+      });
+    }
+
+    if (plainText.length < 30) {
+      return toast.error("Job description must be at least 30 characters.", {
+        position: "top-right",
+      });
     }
 
     if (Number(salary) <= 0) {
-      return toast.error("Salary must be greater than 0.");
+      return toast.error("Salary must be greater than 0.", {
+        position: "top-right",
+      });
     }
 
     try {
@@ -64,11 +73,10 @@ if (plainText.length < 30) {
 
       const token = localStorage.getItem("companyToken");
 
-
-      // Check recruiter login
-if (!token) {
-  return toast.error("Please login again.");
-}
+      if (!token) {
+        toast.error("Please login again.", { position: "top-right" });
+        return;
+      }
 
       const { data } = await axios.post(
         `${backendUrl}/api/jobs/add`,
@@ -88,14 +96,29 @@ if (!token) {
       );
 
       if (!data.success) {
-        toast.error(data.message);
+        toast.error(data.message || "Failed to add job.", {
+          position: "top-right",
+        });
         return;
       }
 
-      toast.success(data.message);
+      // Success Toast Notification
+      toast.success(data.message || "Job posted successfully! 🎉", {
+        position: "top-right",
+        duration: 3500,
+        icon: "✨",
+        style: {
+          background: "#10B981",
+          color: "#FFFFFF",
+          fontWeight: "600",
+          borderRadius: "12px",
+        },
+      });
 
+      // Refresh jobs list
       await fetchJobs();
 
+      // Reset all form fields
       setTitle("");
       setLocation("");
       setCategory("");
@@ -105,10 +128,20 @@ if (!token) {
       if (quillRef.current) {
         quillRef.current.setContents([]);
       }
+
+      // Redirect to Manage Jobs page after 1.5 seconds
+      setTimeout(() => {
+        navigate("/dashboard/manage-job");
+      }, 1500);
+
     } catch (error) {
+      console.error("Add Job Error:", error);
       toast.error(
         error.response?.data?.message ||
-          "Unable to add job. Please try again."
+          "Unable to add job. Please try again.",
+        {
+          position: "top-right",
+        }
       );
     } finally {
       setLoading(false);
@@ -116,120 +149,170 @@ if (!token) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow">
+    <form
+      onSubmit={onSubmitHandler}
+      className="max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-slate-200/90 transition-all duration-300"
+    >
+      <div className="border-b border-slate-100 pb-5 mb-6">
+        <h2 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+          <span>💼</span> Post New Job Opportunity
+        </h2>
+        <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
+          Fill out position details to attract top talent to your team.
+        </p>
+      </div>
 
-      <h2 className="text-2xl font-bold mb-6">
-        Add New Job
-      </h2>
-
+      {/* Job Title */}
       <div className="mb-6">
-        <label className="font-semibold mb-2 block">
-          Job Title
+        <label htmlFor="titleInput" className="font-semibold text-slate-700 text-sm mb-2 block">
+          Job Title <span className="text-rose-500">*</span>
         </label>
-
         <input
+          id="titleInput"
           type="text"
           maxLength={120}
           autoFocus
-          placeholder="e.g. MERN Stack Developer"
-          className="w-full border rounded px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="e.g. Senior Frontend React Developer"
+          className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          disabled={loading}
+          required
         />
       </div>
 
+      {/* Job Description */}
       <div className="mb-6">
-        <label className="font-semibold mb-2 block">
-          Job Description
+        <label className="font-semibold text-slate-700 text-sm mb-2 block">
+          Job Description <span className="text-rose-500">*</span>
         </label>
-
-        <div
-          ref={editorRef}
-          className="border rounded min-h-[180px]"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-        <div>
-          <label className="font-semibold mb-2 block">
-            Category
-          </label>
-
-        <select
-  className="w-full border rounded px-3 py-2"
-  value={category}
-  onChange={(e) => setCategory(e.target.value)}
->
-  <option value="">Select Category</option>
-
-  {JobCategories.map((item) => (
-    <option key={item} value={item}>
-      {item}
-    </option>
-  ))}
-</select>
-        </div>
-
-        <div>
-          <label className="font-semibold mb-2 block">
-            Location
-          </label>
-
-          <input
-            type="text"
-            maxLength={60}
-            placeholder="Delhi"
-            className="w-full border rounded px-3 py-2"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
+        <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+          <div
+            ref={editorRef}
+            className="bg-white min-h-[200px] text-sm text-slate-800"
           />
         </div>
+      </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        {/* Category */}
         <div>
-          <label className="font-semibold mb-2 block">
-            Experience Level
+          <label htmlFor="catSelect" className="font-semibold text-slate-700 text-sm mb-2 block">
+            Category <span className="text-rose-500">*</span>
           </label>
-
           <select
-            className="w-full border rounded px-3 py-2"
-            value={level}
-            onChange={(e) => setLevel(e.target.value)}
+            id="catSelect"
+            className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 bg-white outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            disabled={loading}
+            required
           >
-          <option value="Internship">Internship</option>
-<option value="Fresher">Fresher</option>
-<option value="Junior">Junior</option>
-<option value="Mid Level">Mid Level</option>
-<option value="Senior">Senior</option>
+            <option value="">Select Category</option>
+            {JobCategories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
         </div>
 
+        {/* Location */}
         <div>
-          <label className="font-semibold mb-2 block">
-            Annual Salary (₹)
+          <label htmlFor="locInput" className="font-semibold text-slate-700 text-sm mb-2 block">
+            Location <span className="text-rose-500">*</span>
           </label>
-
           <input
-            type="number"
-            min="1"
-            placeholder="500000"
-            className="w-full border rounded px-3 py-2"
-            value={salary}
-            onChange={(e) => setSalary(e.target.value)}
+            id="locInput"
+            type="text"
+            maxLength={60}
+            placeholder="e.g. Bangalore, Remote, California"
+            className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            disabled={loading}
+            required
           />
         </div>
 
+        {/* Experience Level */}
+        <div>
+          <label htmlFor="levelSelect" className="font-semibold text-slate-700 text-sm mb-2 block">
+            Experience Level <span className="text-rose-500">*</span>
+          </label>
+          <select
+            id="levelSelect"
+            className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 bg-white outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+            disabled={loading}
+          >
+            <option value="Internship">Internship</option>
+            <option value="Fresher">Fresher</option>
+            <option value="Junior">Junior</option>
+            <option value="Mid Level">Mid Level</option>
+            <option value="Senior">Senior</option>
+          </select>
+        </div>
+
+        {/* Annual Salary */}
+        <div>
+          <label htmlFor="salaryInput" className="font-semibold text-slate-700 text-sm mb-2 block">
+            Annual Salary (₹) <span className="text-rose-500">*</span>
+          </label>
+          <input
+            id="salaryInput"
+            type="number"
+            min="1"
+            placeholder="e.g. 1200000"
+            className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+            value={salary}
+            onChange={(e) => setSalary(e.target.value)}
+            disabled={loading}
+            required
+          />
+        </div>
       </div>
 
-      <button
-        onClick={onSubmitHandler}
-        disabled={loading}
-        className="mt-6 bg-black hover:bg-gray-900 disabled:bg-gray-500 disabled:cursor-not-allowed text-white px-8 py-3 rounded transition"
-      >
-        {loading ? "Adding Job..." : "Add Job"}
-      </button>
-
-    </div>
+      {/* Submit Button */}
+      <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
+        <button
+          type="submit"
+          disabled={loading}
+          aria-busy={loading}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm px-8 py-3.5 rounded-xl shadow-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          {loading ? (
+            <>
+              <svg
+                className="animate-spin h-5 w-5 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <span>Publishing Position...</span>
+            </>
+          ) : (
+            <span>Publish Job Listing</span>
+          )}
+        </button>
+      </div>
+    </form>
   );
 };
 

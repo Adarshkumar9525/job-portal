@@ -22,6 +22,16 @@ const companySchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    verifiedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

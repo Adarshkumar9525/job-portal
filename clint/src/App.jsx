@@ -16,6 +16,10 @@ import { AppContext } from "./context/AppContext";
 
 import "quill/dist/quill.snow.css";
 
+import { Toaster } from "react-hot-toast";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 const App = () => {
   const {
     showRecruiterLogin,
@@ -41,6 +45,38 @@ const App = () => {
 
   return (
     <div>
+      {/* Toast Notification System */}
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        toastOptions={{
+          duration: 3500,
+          style: {
+            background: "#1F2937",
+            color: "#FFFFFF",
+            borderRadius: "10px",
+            padding: "12px 16px",
+            fontSize: "14px",
+            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+          },
+          success: {
+            duration: 3500,
+            iconTheme: {
+              primary: "#10B981",
+              secondary: "#FFFFFF",
+            },
+          },
+          error: {
+            duration: 4000,
+            iconTheme: {
+              primary: "#EF4444",
+              secondary: "#FFFFFF",
+            },
+          },
+        }}
+      />
+      <ToastContainer position="top-right" autoClose={3500} />
+
       {showRecruiterLogin && <RecruiterLogin />}
 
       <Routes>

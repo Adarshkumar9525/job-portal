@@ -18,6 +18,19 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       default: "Pending",
     },
+
+    statusHistory: [
+      {
+        status: {
+          type: String,
+          required: true,
+        },
+        updatedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   { timestamps: true }
 );

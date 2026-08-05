@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import moment from "moment";
@@ -53,7 +51,7 @@ const ManageJob = () => {
     if (deletingId) return;
 
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this job?"
+      "Are you sure you want to delete this job posting?"
     );
 
     if (!confirmDelete) return;
@@ -64,10 +62,10 @@ const ManageJob = () => {
       const token = localStorage.getItem("companyToken");
 
       if (!token) {
-     toast.error("Please login again.");
-     navigate("/login");
-     return;
-}
+        toast.error("Please login again.");
+        navigate("/");
+        return;
+      }
       const { data } = await axios.delete(
         `${backendUrl}/api/jobs/${id}`,
         {
@@ -78,7 +76,7 @@ const ManageJob = () => {
       );
 
       if (data.success) {
-        toast.success(data.message);
+        toast.success(data.message || "Job deleted successfully");
 
         setJobs((prev) =>
           prev.filter((job) => job._id !== id)
@@ -100,121 +98,161 @@ const ManageJob = () => {
   }
 
   return (
-    <div className="p-4 md:p-6">
-
-      <div className="flex justify-between items-center mb-6">
-
-        <h2 className="text-2xl font-bold">
-          Manage Jobs
-        </h2>
+    <div className="max-w-6xl mx-auto">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Manage Posted Jobs
+          </h2>
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
+            View, edit, and track active job listings for your company.
+          </p>
+        </div>
 
         <button
           onClick={() => navigate("/dashboard/add-job")}
-          className="bg-black hover:bg-gray-800 text-white px-5 py-2 rounded transition"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-xs hover:shadow-md transition active:scale-95 flex items-center gap-2"
         >
-          Add New Job
+          <span>➕ Post New Job</span>
         </button>
-
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-x-auto">
+      {/* Main Content Area */}
+      {jobs.length === 0 ? (
+        /* Empty State */
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-12 text-center shadow-xs">
+          <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+            💼
+          </div>
+          <h3 className="text-lg font-bold text-slate-800 mb-1">No Jobs Posted Yet</h3>
+          <p className="text-slate-500 text-sm max-w-md mx-auto mb-6">
+            You haven't created any job listings for your company. Start recruiting top talent today!
+          </p>
+          <button
+            onClick={() => navigate("/dashboard/add-job")}
+            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-xs transition"
+          >
+            Post Your First Job
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Card Layout (< md) */}
+          <div className="md:hidden space-y-4">
+            {jobs.map((job, index) => (
+              <div
+                key={job._id}
+                className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs space-y-3"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">
+                      #{index + 1}
+                    </span>
+                    <h3 className="font-bold text-base text-slate-800 mt-0.5">
+                      {job.title}
+                    </h3>
+                  </div>
+                  <span className="bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-blue-200/60">
+                    📍 {job.location}
+                  </span>
+                </div>
 
-        <table className="w-full text-sm">
-
-          <thead className="bg-gray-100">
-
-            <tr>
-
-              <th className="p-3">#</th>
-              <th className="p-3 text-left">Job Title</th>
-              <th className="p-3 text-left">Posted</th>
-              <th className="p-3 text-left">Location</th>
-              <th className="p-3 text-center">Applicants</th>
-              <th className="p-3 text-center">Visible</th>
-              <th className="p-3 text-center">Action</th>
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            {jobs.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="7"
-                  className="py-10 text-center text-gray-500"
-                >
-                  No jobs found.
-                </td>
-              </tr>
-            ) : (
-              jobs.map((job, index) => (
-                <tr
-                  key={job._id}
-                  className="border-t hover:bg-gray-50"
-                >
-                  <td className="p-3">{index + 1}</td>
-
-                  <td className="p-3 font-medium">
-                    {job.title}
-                  </td>
-
-                  <td className="p-3">
+                <div className="flex items-center justify-between text-xs text-slate-500 border-t border-b border-slate-100 py-2">
+                  <div>
+                    <span className="font-semibold text-slate-700">Posted:</span>{" "}
                     {moment(job.createdAt).format("DD MMM YYYY")}
-                  </td>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-700">Applicants:</span>{" "}
+                    <strong className="text-blue-600">{job.applicants?.length ?? 0}</strong>
+                  </div>
+                </div>
 
-                  <td className="p-3">
-                    {job.location}
-                  </td>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-xs font-medium text-slate-600">
+                    Visibility: {job.visible ?? true ? "🟢 Active" : "🔴 Hidden"}
+                  </span>
 
-                  <td className="text-center p-3">
-                    {job.applicants?.length ?? 0}
-                  </td>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => navigate(`/dashboard/edit-job/${job._id}`)}
+                      className="bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200/80 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition"
+                    >
+                      Edit
+                    </button>
 
-                  <td className="text-center p-3">
-                    <input
-                      type="checkbox"
-                      checked={job.visible ?? true}
-                      readOnly
-                      className="accent-blue-600"
-                    />
-                  </td>
+                    <button
+                      disabled={deletingId === job._id}
+                      onClick={() => deleteJob(job._id)}
+                      className="bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 border border-red-200/80 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition"
+                    >
+                      {deletingId === job._id ? "Deleting..." : "Delete"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
 
-                  <td className="text-center p-3">
-<div className="flex justify-center gap-2">
-
-  <button
-    onClick={() => navigate(`/dashboard/edit-job/${job._id}`)}
-    className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded transition"
-  >
-    Edit
-  </button>
-
-  <button
-    disabled={deletingId === job._id}
-    onClick={() => deleteJob(job._id)}
-    className="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-3 py-1 rounded transition"
-  >
-    {deletingId === job._id
-      ? "Deleting..."
-      : "Delete"}
-  </button>
-
-</div>
-
-                  </td>
-
+          {/* Desktop Table View (>= md) */}
+          <div className="hidden md:block bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-xs tracking-wider border-b border-slate-200">
+                <tr>
+                  <th className="px-5 py-4">#</th>
+                  <th className="px-5 py-4">Job Title</th>
+                  <th className="px-5 py-4">Posted Date</th>
+                  <th className="px-5 py-4">Location</th>
+                  <th className="px-5 py-4 text-center">Applicants</th>
+                  <th className="px-5 py-4 text-center">Status</th>
+                  <th className="px-5 py-4 text-center">Actions</th>
                 </tr>
-              ))
-            )}
+              </thead>
 
-          </tbody>
+              <tbody className="divide-y divide-slate-100">
+                {jobs.map((job, index) => (
+                  <tr key={job._id} className="hover:bg-slate-50/80 transition">
+                    <td className="px-5 py-4 font-bold text-slate-400">{index + 1}</td>
+                    <td className="px-5 py-4 font-bold text-slate-800">{job.title}</td>
+                    <td className="px-5 py-4 text-slate-500 font-medium">
+                      {moment(job.createdAt).format("DD MMM YYYY")}
+                    </td>
+                    <td className="px-5 py-4 text-slate-600 font-medium">{job.location}</td>
+                    <td className="px-5 py-4 text-center font-bold text-blue-600">
+                      {job.applicants?.length ?? 0}
+                    </td>
+                    <td className="px-5 py-4 text-center">
+                      <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                        Active
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-center">
+                      <div className="flex justify-center items-center gap-2">
+                        <button
+                          onClick={() => navigate(`/dashboard/edit-job/${job._id}`)}
+                          className="bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200/80 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+                        >
+                          Edit
+                        </button>
 
-        </table>
-
-      </div>
-
+                        <button
+                          disabled={deletingId === job._id}
+                          onClick={() => deleteJob(job._id)}
+                          className="bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 border border-red-200/80 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+                        >
+                          {deletingId === job._id ? "Deleting..." : "Delete"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 };

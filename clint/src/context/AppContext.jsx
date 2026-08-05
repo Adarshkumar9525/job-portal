@@ -5,7 +5,7 @@ import axios from "axios";
 
 export const AppContext = createContext();
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 
 export const AppContextProvider = (props) => {
   const [searchFilter, setSearchFilter] = useState({
@@ -151,40 +151,6 @@ const syncUser = async (user) => {
     }
   };
 
-  // ===========================
-// Company Dashboard
-// ===========================
-const getCompanyDashboard = async () => {
-  try {
-    const token = localStorage.getItem("companyToken");
-
-    if (!token) {
-      return {
-        success: false,
-        message: "Please login again.",
-      };
-    }
-
-    const { data } = await axios.get(
-      `${backendUrl}/api/company/dashboard`,
-      {
-        headers: {
-          token,
-        },
-      }
-    );
-
-    return data;
-  } catch (error) {
-    return (
-      error.response?.data || {
-        success: false,
-        message: "Something went wrong",
-      }
-    );
-  }
-};
-
   useEffect(() => {
     fetchJobs();
   }, []);
@@ -202,8 +168,6 @@ const getCompanyDashboard = async () => {
     fetchJobs,
     applyJob,
 
-    getCompanyDashboard,
-     
     syncUser,
     // ⭐ NEW FEATURE
     appliedJobs,

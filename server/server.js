@@ -1,49 +1,43 @@
+import dotenv from "dotenv";
+dotenv.config();
 
 import "./config/instrument.js";
 import express from "express";
 import userRoutes from "./Routes/userRoutes.js";
 import cors from "cors";
-import dotenv from "dotenv";
 import * as Sentry from "@sentry/node";
 
 import connectDB from "./config/db.js";
+import connectCloudinary from "./config/cloudinary.js";
 import { clerkWebhook } from "./controllers/webhooks.js";
 
 import companyRoutes from "./Routes/companyRoutes.js";
 import jobRoutes from "./Routes/jobRoutes.js";
 import applicationRoutes from "./Routes/applicationRoutes.js";
 
-dotenv.config();
-
 const app = express();
 
-// ================= DATABASE =================
+// ================= DATABASE & CLOUDINARY =================
 await connectDB();
+await connectCloudinary();
 
 // ================= CORS =================
+const allowedOrigins = process.env.FRONTEND_URL
+  ? [process.env.FRONTEND_URL, "http://localhost:5173", "http://localhost:3000"]
+  : "*";
+
 app.use(
   cors({
-    origin: "*",
-    credentials: true,
+    origin: allowedOrigins,
   })
 );
 
 // ================= WEBHOOK =================
-// IMPORTANT:
-// express.raw() express.json() se pehle hona chahiye
-// app.post(
-//   "/webhooks",
-//   express.raw({ type: "application/json" }),
-//   clerkWebhook
-// );
+// IMPORTANT: express.raw() must come before express.json()
 app.post(
   "/webhooks",
   express.raw({ type: "application/json" }),
-  (req, res) => {
-    console.log("🔥 WEBHOOK HIT");
-    console.log(req.headers);
-    res.status(200).send("OK");
-  }
+  clerkWebhook
 );
 // ================= JSON =================
 app.use(express.json());
@@ -68,6 +62,7 @@ app.use("/api/application", applicationRoutes);
 
 // User Routes
 app.use("/api/user", userRoutes);
+
 // ================= 404 =================
 app.use((req, res) => {
   res.status(404).json({

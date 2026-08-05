@@ -1,5 +1,3 @@
-
-
 import mongoose from "mongoose";
 
 const jobSchema = new mongoose.Schema(
@@ -62,6 +60,11 @@ const jobSchema = new mongoose.Schema(
       type: Number,
       required: [true, "Salary is required"],
       min: [0, "Salary cannot be negative"],
+    },
+
+    skills: {
+      type: [String],
+      default: [],
     },
   },
   {
